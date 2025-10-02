@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reception Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body {
+    font-family: 'Segoe UI', 'Roboto', sans-serif;
+    background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+    color: #333;
+}
+
+.container-fluid {
+    margin-top: 60px;
+}
+
+/* Sidebar styling */
+.sidebar {
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    margin-right: 20px; /* Add some space between sidebar and main content */
+}
+.sidebar .nav-link {
+    color: #495057;
+    font-weight: 500;
+    padding: 10px 15px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+.sidebar .nav-link:hover {
+    background: #f1f3f5;
+    color: #00a86b;
+}
+.sidebar .nav-link.active {
+    background: #00a86b;
+    color: white;
+}
+.sidebar .nav-link.active:hover {
+    background: #008f5a;
+}
+
+/* Main content */
+.main-content {
+    flex-grow: 1;
+}
+
+/* Floating button to go to floor page */
+#floorBtn {
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    background: linear-gradient(135deg, #00a86b, #008f5a);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+    box-shadow: 0 8px 24px rgba(0, 168, 107, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#floorBtn:hover {
+    background: linear-gradient(135deg, #008f5a, #006e45);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0, 168, 107, 0.4);
+}
+
+/* Tables styling */
+table {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+thead {
+    background: linear-gradient(to right, #00a86b, #00c47d);
+    color: white;
+}
+th, td {
+    vertical-align: middle !important;
+    padding: 12px !important;
+    border-bottom: 1px solid #e9ecef;
+}
+tbody tr:hover {
+    background-color: #f1f3f5;
+    transition: background-color 0.2s ease;
+}
+
+/* Hide actions by default in tables */
+.table tbody td:last-child {
+    visibility: hidden;
+}
+.table tbody tr:hover td:last-child {
+    visibility: visible;
+}
+
+/* Buttons inside table */
+.table-btn {
+    margin-right: 8px;
+    border-radius: 20px; /* Changed to pill-shaped */
+    padding: 6px 16px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.btn-primary.table-btn {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    border: none;
+}
+.btn-primary.table-btn:hover {
+    background: linear-gradient(135deg, #0056b3, #004085);
+    transform: translateY(-1px);
+}
+.btn-danger.table-btn {
+    background: linear-gradient(135deg, #dc3545, #b02a37);
+    border: none;
+}
+.btn-danger.table-btn:hover {
+    background: linear-gradient(135deg, #b02a37, #8c1c28);
+    transform: translateY(-1px);
+}
+.btn-success.table-btn {
+    background: linear-gradient(135deg, #28a745, #1e7e34);
+    border: none;
+}
+.btn-success.table-btn:hover {
+    background: linear-gradient(135deg, #1e7e34, #19692c);
+    transform: translateY(-1px);
+}
+
+/* Cards for general info */
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    background: #fff;
+}
+.card:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+.card h5 {
+    font-size: 1rem;
+    color: #6c757d;
+    margin-bottom: 8px;
+}
+.card h3 {
+    font-size: 2rem;
+    color: #00a86b;
+    margin: 0;
+}
+
+/* Headings */
+h2, h4 {
+    font-weight: 600;
+    color: #212529;
+}
+h2 {
+    border-bottom: 2px solid #e9ecef;
+    padding-bottom: 12px;
+    margin-bottom: 32px;
+}
+h4 {
+    margin-top: 40px;
+    margin-bottom: 16px;
+}
+
+/* To-do list hover */
+#todo-list li > div {
+    visibility: hidden;
+}
+#todo-list li:hover > div {
+    visibility: visible;
+}
+</style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Left sidebar menu -->
+        <div class="col-md-2">
+            <div class="sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link" href="{{ url_for('index') }}">Floor Map</a>
+                    <a class="nav-link active" href="/dashboard">Reception Dashboard</a>
+                    <a class="nav-link" href="/clients">Clients</a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="col-md-7 main-content">
+            <h2 class="mb-4">Reception Dashboard</h2>
+
+            <!-- General info -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card p-3 text-center">
+                        <h5>Free Seats</h5>
+                        <h3>{{ free_seats }}</h3>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card p-3 text-center">
+                        <h5>Reservations This Week</h5>
+                        <h3>{{ reservations_week }}</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's reservations -->
+            <h4>Today's Reservations</h4>
+            <table class="table table-bordered mb-4">
+                <thead>
+                    <tr>
+                        <th>Seat</th>
+                        <th>Phone</th>
+                        <th>Name</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in today_reservations %}
+                    <tr id="res-{{ r[0] }}">
+                        <td>{{ r[1] }}</td>
+                        <td>{{ r[2] }}</td>
+                        <td>{{ r[3] or '' }}</td>
+                        <td>{{ r[4] }}</td>
+                        <td>{{ r[5] }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary table-btn" onclick="changeSeat({{ r[0] }})">Change Seat</button>
+                            <button class="btn btn-sm btn-danger table-btn" onclick="cancelReservation({{ r[0] }})">Cancel</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Long subscription clients -->
+            <h4>Long Subscription Clients</h4>
+            <table class="table table-bordered mb-4">
+                <thead>
+                    <tr>
+                        <th>Seat</th>
+                        <th>Phone</th>
+                        <th>Name</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Days Left</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in long_clients %}
+                    <tr id="long-{{ r[0] }}">
+                        <td>{{ r[1] }}</td>
+                        <td>{{ r[2] }}</td>
+                        <td>{{ r[3] or '' }}</td>
+                        <td>{{ r[4] }}</td>
+                        <td>{{ r[5] }}</td>
+                        <td>{{ r[6]|round(1) }}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary table-btn" onclick="changeSeatLong({{ r[0] }})">Change Seat</button>
+                            <button class="btn btn-sm btn-danger table-btn" onclick="cancelReservationLong({{ r[0] }})">Cancel</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+           
+        </div>
+
+
+<div class="col-md-3">
+           <!-- To-do list -->
+            <h4>To-Do List</h4>
+            <div id="todo-app" class="mb-5">
+                <div class="input-group mb-3">
+                    <input type="text" id="new-todo" class="form-control" placeholder="Add new task...">
+                    <button class="btn btn-primary" onclick="addTodo()">Add</button>
+                </div>
+                <ul id="todo-list" class="list-group">
+                    {% for t in todos %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center" id="todo-{{ t[0] }}">
+                        <span {% if t[2] %}style="text-decoration: line-through;"{% endif %}>{{ t[1] }}</span>
+                        <div>
+                            <button class="btn btn-sm btn-primary table-btn" onclick="editTodo({{ t[0] }})">Edit</button>
+                            <button class="btn btn-sm btn-danger table-btn" onclick="deleteTodo({{ t[0] }})">Delete</button>
+                            <button class="btn btn-sm btn-success table-btn" onclick="toggleTodo({{ t[0] }})">{% if t[2] %}Undo{% else %}Complete{% endif %}</button>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Floating floor page button -->
+<button id="floorBtn" title="Go to Floor Map" onclick="location.href='{{ url_for('index') }}'">&#8592;</button>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+function cancelReservation(id) {
+    if(!confirm("Are you sure you want to cancel this reservation?")) return;
+    axios.post("/cancel_reservation", {id})
+        .then(res => location.reload())
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+
+function changeSeat(id) {
+    let newSeatNum = prompt("Enter new seat number (e.g., 1):");
+    if(!newSeatNum) return;
+    let newSeat = "seat-" + newSeatNum.trim();  // ✅ ensure correct format
+    axios.post("/change_seat", {id, new_seat: newSeat})
+        .then(res => location.reload())
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+
+// Long subscription CRUD
+function cancelReservationLong(id) {
+    if(!confirm("Are you sure you want to cancel this reservation?")) return;
+    axios.post("/cancel_reservation", {id})
+        .then(res => location.reload())
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+
+function changeSeatLong(id) {
+    let newSeatNum = prompt("Enter new seat number (e.g., 1):");
+    if(!newSeatNum) return;
+    let newSeat = "seat-" + newSeatNum.trim();  // ✅ ensure correct format
+    axios.post("/change_seat", {id, new_seat: newSeat})
+        .then(res => location.reload())
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+
+// To-do functions
+function addTodo() {
+    let text = document.getElementById('new-todo').value.trim();
+    if (!text) return;
+    axios.post('/add_todo', {text})
+        .then(res => {
+            let li = document.createElement('li');
+            li.className = 'list-group-item d-flex justify-content-between align-items-center';
+            li.id = 'todo-' + res.data.id;
+            li.innerHTML = `
+                <span>${text}</span>
+                <div>
+                    <button class="btn btn-sm btn-primary table-btn" onclick="editTodo(${res.data.id})">Edit</button>
+                    <button class="btn btn-sm btn-danger table-btn" onclick="deleteTodo(${res.data.id})">Delete</button>
+                    <button class="btn btn-sm btn-success table-btn" onclick="toggleTodo(${res.data.id})">Complete</button>
+                </div>
+            `;
+            document.getElementById('todo-list').appendChild(li);
+            document.getElementById('new-todo').value = '';
+        })
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+
+function deleteTodo(id) {
+    if (!confirm("Are you sure?")) return;
+    axios.post('/delete_todo', {id})
+        .then(res => {
+            document.getElementById('todo-' + id).remove();
+        })
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+
+function editTodo(id) {
+    let span = document.getElementById('todo-' + id).querySelector('span');
+    let newText = prompt("Edit task:", span.textContent);
+    if (!newText || newText === span.textContent) return;
+    axios.post('/update_todo', {id, text: newText})
+        .then(res => {
+            span.textContent = newText;
+        })
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+
+function toggleTodo(id) {
+    axios.post('/toggle_todo', {id})
+        .then(res => {
+            let span = document.getElementById('todo-' + id).querySelector('span');
+            let btn = document.getElementById('todo-' + id).querySelector('.btn-success');
+            if (res.data.completed) {
+                span.style.textDecoration = 'line-through';
+                btn.textContent = 'Undo';
+            } else {
+                span.style.textDecoration = 'none';
+                btn.textContent = 'Complete';
+            }
+        })
+        .catch(err => alert(err.response.data.error || "Error"));
+}
+</script>
+
+</body>
+</html>

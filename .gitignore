@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+ENV/
+env/
+.venv/
+
+# Databases
+*.db
+*.sqlite3
+
+# Flask / Instance folder (for secrets, uploads, etc.)
+instance/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PyInstaller / Build
+dist/
+build/
+*.spec
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+
+# Local config
+config.json
+.env
